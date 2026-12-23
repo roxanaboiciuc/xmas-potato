@@ -19,7 +19,6 @@
         memoryMiss: panel.dataset.memoryMiss, memoryCorrect: panel.dataset.memoryCorrect,
         memoryWin: panel.dataset.memoryWin, findPotato: panel.dataset.findPotato
     };
-    const board = document.getElementById("active-leaderboard");
     const greeting = document.getElementById("player-greeting");
     let timerInterval = null;
     let startedAt = Date.now();
@@ -28,6 +27,8 @@
         String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
 
     function renderLeaderboard(scores, maxPoints) {
+        const board = document.getElementById(mode === "memory" ? "memory-leaderboard" : "trio-leaderboard");
+        if (!board) return;
         board.replaceChildren();
         if (!scores || scores.length === 0) {
             const empty = document.createElement("p");
