@@ -1,129 +1,122 @@
-import os
-import sqlite3
-import time
-from pathlib import Path
+const express = require("express");
+const session = require("express-session");
+const path = require("node:path");
+const fs = require("node:fs");
+const Database = require("better-sqlite3");
 
-from flask import Flask, jsonify, redirect, render_template, request, session, url_for
+const app = express();
+const port = Number(process.env.PORT || 5000);
+const databasePath = process.env.DATABASE_PATH || path.join(__dirname, "instance", "xmas-potato.sqlite3");
+fs.mkdirSync(path.dirname(databasePath), { recursive: true });
+const db = new Database(databasePath);
+db.pragma("journal_mode = WAL");
+db.exec(`
+    CREATE TABLE IF NOT EXISTS scores (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        player_name TEXT NOT NULL,
+        sets_found INTEGER NOT NULL,
+        tries INTEGER NOT NULL,
+        elapsed_seconds INTEGER NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+`);
 
-app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-in-production")
-database_path = Path(os.environ.get("DATABASE_PATH", str(Path(app.instance_path) / "xmas-potato.sqlite3")))
-
-TEXT = {
-    "en": {
-        "title": "Xmas Potato", "subtitle": "A little Christmas memory challenge",
-        "name_label": "What should we call you?", "name_placeholder": "Your name",
-        "start": "Start playing", "welcome": "Find the Trio",
-        "instructions": "Open three gift boxes at a time. Find three identical symbols to collect a set: gifts, snowflakes, or sleighs.",
-        "sets": "Sets", "tries": "Tries", "time": "Time", "new_game": "New game",
-        "win": "You found all three trios! Merry Christmas!", "miss": "Not a trio. Try another set!",
-        "match": "A lovely match! Find the next trio.", "leaderboard": "Holiday leaderboard",
-        "rank": "Rank", "player": "Player", "sets_col": "Sets", "tries_col": "Tries",
-        "time_col": "Time", "empty": "No scores yet. Be the first to play!",
-        "save_error": "Could not save your score. Please try again.",
-        "theme_light": "Switch to light mode", "theme_dark": "Switch to dark mode",
-        "language": "Switch language", "created": "Made with Python, potatoes, and holiday spirit.",
-        "made_by": "Created by Roxana", "art_credit": "Potato mascot artwork",
+const text = {
+    en: {
+        title: "Xmas Potato", subtitle: "A little Christmas memory challenge",
+        nameLabel: "What should we call you?", namePlaceholder: "Your name", start: "Start playing",
+        instructions: "Open three gift boxes at a time. Find three identical symbols to collect a set: gifts, snowflakes, or sleighs.",
+        sets: "Sets", tries: "Tries", time: "Time", newGame: "New game",
+        win: "You found all three trios! Merry Christmas!", miss: "Not a trio. Try another set!",
+        match: "A lovely match! Find the next trio.", leaderboard: "Holiday leaderboard",
+        rank: "Rank", player: "Player", setsCol: "Sets", triesCol: "Tries", timeCol: "Time",
+        empty: "No scores yet. Be the first to play!", saveError: "Could not save your score. Please try again.",
+        themeLight: "Switch to light mode", themeDark: "Switch to dark mode",
+        created: "Made with JavaScript, potatoes, and holiday spirit.", madeBy: "Created by Roxana",
+        artCredit: "Potato mascot artwork",
     },
-    "ro": {
-        "title": "Xmas Potato", "subtitle": "O mică provocare de memorie de Crăciun",
-        "name_label": "Cum te numești?", "name_placeholder": "Numele tău",
-        "start": "Începe jocul", "welcome": "Găsește tripletele",
-        "instructions": "Deschide câte trei cutii. Găsește trei simboluri identice pentru a completa un set: cadouri, fulgi de nea sau sănii.",
-        "sets": "Seturi", "tries": "Încercări", "time": "Timp", "new_game": "Joc nou",
-        "win": "Ai găsit toate cele trei triplete! Crăciun fericit!", "miss": "Nu sunt identice. Încearcă alt set!",
-        "match": "Potrivire frumoasă! Găsește următorul trio.", "leaderboard": "Clasamentul de sărbători",
-        "rank": "Loc", "player": "Jucător", "sets_col": "Seturi", "tries_col": "Încercări",
-        "time_col": "Timp", "empty": "Nu există scoruri încă. Fii primul care joacă!",
-        "save_error": "Scorul nu a putut fi salvat. Încearcă din nou.",
-        "theme_light": "Activează modul luminos", "theme_dark": "Activează modul întunecat",
-        "language": "Schimbă limba", "created": "Creat cu Python, cartofi și spiritul sărbătorilor.",
-        "made_by": "Creat de Roxana", "art_credit": "Ilustrația cartofului",
+    ro: {
+        title: "Xmas Potato", subtitle: "O mică provocare de memorie de Crăciun",
+        nameLabel: "Cum te numești?", namePlaceholder: "Numele tău", start: "Începe jocul",
+        instructions: "Deschide câte trei cutii. Găsește trei simboluri identice pentru a completa un set: cadouri, fulgi de nea sau sănii.",
+        sets: "Seturi", tries: "Încercări", time: "Timp", newGame: "Joc nou",
+        win: "Ai găsit toate cele trei triplete! Crăciun fericit!", miss: "Nu sunt identice. Încearcă alt set!",
+        match: "Potrivire frumoasă! Găsește următorul trio.", leaderboard: "Clasamentul de sărbători",
+        rank: "Loc", player: "Jucător", setsCol: "Seturi", triesCol: "Încercări", timeCol: "Timp",
+        empty: "Nu există scoruri încă. Fii primul care joacă!", saveError: "Scorul nu a putut fi salvat. Încearcă din nou.",
+        themeLight: "Activează modul luminos", themeDark: "Activează modul întunecat",
+        created: "Creat cu JavaScript, cartofi și spiritul sărbătorilor.", madeBy: "Creat de Roxana",
+        artCredit: "Ilustrația cartofului",
     },
+};
+
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+app.set("trust proxy", 1);
+app.use(express.urlencoded({ extended: false }));
+app.use(express.json({ limit: "10kb" }));
+app.use("/static", express.static(path.join(__dirname, "static"), { maxAge: "1h" }));
+app.use(session({
+    secret: process.env.SESSION_SECRET || "replace-this-with-a-private-random-secret",
+    resave: false,
+    saveUninitialized: false,
+    cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 1000 * 60 * 60 * 24 * 30 },
+}));
+
+const listScores = db.prepare(
+    "SELECT player_name, sets_found, tries, elapsed_seconds FROM scores " +
+    "ORDER BY sets_found DESC, tries ASC, elapsed_seconds ASC, id ASC LIMIT 10"
+);
+const insertScore = db.prepare(
+    "INSERT INTO scores (player_name, sets_found, tries, elapsed_seconds) VALUES (?, ?, ?, ?)"
+);
+
+function getScores() {
+    return listScores.all();
 }
 
+app.get("/", (req, res) => {
+    const language = req.session.language === "ro" ? "ro" : "en";
+    res.render("home", {
+        t: text[language],
+        language,
+        theme: req.session.theme === "dark" ? "dark" : "light",
+        playerName: req.session.playerName || "",
+        scores: getScores(),
+    });
+});
 
-def get_db():
-    database_path.parent.mkdir(parents=True, exist_ok=True)
-    connection = sqlite3.connect(database_path)
-    connection.row_factory = sqlite3.Row
-    connection.execute("""
-        CREATE TABLE IF NOT EXISTS scores (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            player_name TEXT NOT NULL,
-            sets_found INTEGER NOT NULL,
-            tries INTEGER NOT NULL,
-            elapsed_seconds INTEGER NOT NULL,
-            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )
-    """)
-    return connection
+app.post("/start", (req, res) => {
+    const name = String(req.body.player_name || "").trim().slice(0, 32);
+    if (name) req.session.playerName = name;
+    res.redirect("/");
+});
 
+app.post("/score", (req, res) => {
+    const playerName = String(req.session.playerName || "").trim().slice(0, 32);
+    if (!playerName) return res.status(400).json({ error: "Start a game first." });
+    const setsFound = Number(req.body.sets_found);
+    const tries = Number(req.body.tries);
+    const elapsedSeconds = Number(req.body.elapsed_seconds);
+    if (!Number.isInteger(setsFound) || setsFound !== 3 ||
+        !Number.isInteger(tries) || tries < 1 || tries > 999 ||
+        !Number.isInteger(elapsedSeconds) || elapsedSeconds < 0 || elapsedSeconds > 86400) {
+        return res.status(400).json({ error: "Invalid or incomplete score." });
+    }
+    insertScore.run(playerName, setsFound, tries, elapsedSeconds);
+    return res.json({ scores: getScores() });
+});
 
-def leaderboard(limit=10):
-    with get_db() as connection:
-        rows = connection.execute(
-            "SELECT player_name, sets_found, tries, elapsed_seconds FROM scores "
-            "ORDER BY sets_found DESC, tries ASC, elapsed_seconds ASC, id ASC LIMIT ?",
-            (limit,),
-        ).fetchall()
-    return [dict(row) for row in rows]
+app.post("/language", (req, res) => {
+    req.session.language = req.session.language === "ro" ? "en" : "ro";
+    res.redirect("/");
+});
 
+app.post("/theme", (req, res) => {
+    req.session.theme = req.session.theme === "dark" ? "light" : "dark";
+    res.redirect("/");
+});
 
-@app.context_processor
-def common_template_values():
-    language = session.get("language", "en")
-    return {"t": TEXT.get(language, TEXT["en"]), "language": language}
-
-
-@app.route("/", methods=["GET", "POST"])
-def home():
-    if request.method == "POST":
-        name = request.form.get("player_name", "").strip()[:32]
-        if name:
-            session["player_name"] = name
-            session["game_started_at"] = time.time()
-            return redirect(url_for("home"))
-    return render_template(
-        "home.html",
-        player_name=session.get("player_name"),
-        scores=leaderboard(),
-    )
-
-
-@app.post("/score")
-def save_score():
-    player_name = session.get("player_name", "").strip()[:32]
-    if not player_name:
-        return jsonify({"error": "Start a game first."}), 400
-    data = request.get_json(silent=True) or {}
-    try:
-        sets_found = max(0, min(3, int(data.get("sets_found", 0))))
-        tries = max(1, min(999, int(data.get("tries", 1))))
-        elapsed_seconds = max(0, min(86400, int(data.get("elapsed_seconds", 0))))
-    except (TypeError, ValueError):
-        return jsonify({"error": "Invalid score."}), 400
-    if sets_found != 3:
-        return jsonify({"error": "A game must be completed before saving."}), 400
-    with get_db() as connection:
-        connection.execute(
-            "INSERT INTO scores (player_name, sets_found, tries, elapsed_seconds) VALUES (?, ?, ?, ?)",
-            (player_name, sets_found, tries, elapsed_seconds),
-        )
-    return jsonify({"scores": leaderboard()})
-
-
-@app.post("/language")
-def toggle_language():
-    session["language"] = "ro" if session.get("language", "en") == "en" else "en"
-    return redirect(url_for("home"))
-
-
-@app.post("/theme")
-def toggle_theme():
-    session["theme"] = "light" if session.get("theme", "light") == "dark" else "dark"
-    return redirect(url_for("home"))
-
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5000")))
+app.listen(port, "0.0.0.0", () => {
+    console.log(`Xmas Potato listening on port ${port}`);
+});
