@@ -88,7 +88,7 @@
         data-round-label="<%= t.round %>" data-of-label="<%= t.of %>"
         data-potatoes-label="<%= t.potatoes %>" data-misses-label="<%= t.misses %>"
         data-memory-miss="<%= t.memoryMiss %>" data-memory-correct="<%= t.memoryCorrect %>"
-        data-memory-win="<%= t.memoryWin %>" data-closed-box="<%= t.closedBox %>">
+        data-memory-win="<%= t.memoryWin %>" data-closed-box="<%= t.closedBox %>" data-find-potato="<%= t.findPotato %>">
         <div class="game-topline"><p id="player-greeting"><%= t.startGreeting %><strong><%= playerName %></strong>!</p><form action="/new-game" method="post"><button class="new-game" type="submit"><%= t.newGame %></button></form></div>
         <% if (selectedGame === "trio") { %>
         <div class="stats" aria-live="polite"><span><%= t.sets %> <strong id="sets-count">0/3</strong></span><span><%= t.tries %> <strong id="tries-count">0</strong></span><span><%= t.time %> <strong id="time-count">00:00</strong></span></div>
