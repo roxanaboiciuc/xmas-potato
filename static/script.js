@@ -11,7 +11,8 @@
         rank: panel.dataset.rankLabel, player: panel.dataset.playerLabel,
         scoreSets: panel.dataset.scoreSetsLabel, scoreTries: panel.dataset.scoreTriesLabel,
         scoreTime: panel.dataset.scoreTimeLabel, empty: panel.dataset.emptyLabel,
-        closed: english ? "Closed gift box" : "Cutie cadou închisă"
+        closed: english ? "Closed gift box" : "Cutie cadou închisă",
+        startGreeting: panel.dataset.startGreeting, finishedGreeting: panel.dataset.finishedGreeting
     };
     const symbols = ["🎁", "❄️", "🛷"];
     const message = document.getElementById("game-message");
@@ -19,8 +20,10 @@
     const triesCount = document.getElementById("tries-count");
     const timeCount = document.getElementById("time-count");
     const board = document.getElementById("leaderboard");
+    const greeting = document.getElementById("player-greeting");
     let cards = [], chosen = [], sets = 0, tries = 0, busy = false, saved = false;
     let startedAt = Date.now();
+    let timerInterval = null;
 
     const duration = seconds => String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
     const escapeText = value => String(value);
@@ -69,8 +72,10 @@
     function startGame() {
         cards = [...symbols, ...symbols, ...symbols].sort(() => Math.random() - 0.5);
         chosen = []; sets = 0; tries = 0; busy = false; saved = false; startedAt = Date.now();
+        if (timerInterval !== null) window.clearInterval(timerInterval);
         setsCount.textContent = "0/3"; triesCount.textContent = "0"; timeCount.textContent = "00:00";
         message.textContent = "";
+        if (greeting) greeting.textContent = text.startGreeting + panel.dataset.playerName + "!";
         grid.replaceChildren(...cards.map((symbol, index) => {
             const button = document.createElement("button");
             button.type = "button";
@@ -80,6 +85,9 @@
             button.addEventListener("click", () => reveal(index, button));
             return button;
         }));
+        timerInterval = window.setInterval(() => {
+            if (sets < 3) timeCount.textContent = duration(Math.floor((Date.now() - startedAt) / 1000));
+        }, 1000);
     }
 
     function reveal(index, button) {
@@ -105,6 +113,9 @@
             busy = false;
             if (sets === 3) {
                 const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+                window.clearInterval(timerInterval);
+                timeCount.textContent = duration(elapsed);
+                if (greeting) greeting.textContent = text.finishedGreeting + panel.dataset.playerName + "!";
                 message.textContent = text.win;
                 saveResult(elapsed);
             } else message.textContent = text.match;
@@ -123,8 +134,5 @@
     }
 
     document.getElementById("new-game")?.addEventListener("click", startGame);
-    window.setInterval(() => {
-        if (sets < 3) timeCount.textContent = duration(Math.floor((Date.now() - startedAt) / 1000));
-    }, 1000);
     startGame();
 })();
