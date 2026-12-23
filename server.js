@@ -50,7 +50,7 @@ const text = {
         misses: "Misses", memoryMiss: "No potato there. Try another box.",
         memoryCorrect: "You found it! Get ready for the next round.",
         memoryWin: "You found all five hidden potatoes! Wonderful memory!",
-        memoryTryAgain: "Look closely and try again.",
+        memoryTryAgain: "Look closely and try again.", findPotato: "Now find the potato!",
         closedBox: "Closed gift box", back: "Back to games",
     },
     ro: {
@@ -77,7 +77,7 @@ const text = {
         misses: "Ratări", memoryMiss: "Cartoful nu este aici. Mai încearcă o cutie.",
         memoryCorrect: "L-ai găsit! Pregătește-te pentru runda următoare.",
         memoryWin: "Ai găsit toți cei cinci cartofi ascunși! Ce memorie bună!",
-        memoryTryAgain: "Privește cu atenție și mai încearcă.",
+        memoryTryAgain: "Privește cu atenție și mai încearcă.", findPotato: "Acum găsește cartoful!",
         closedBox: "Cutie cadou închisă", back: "Înapoi la jocuri",
     },
 };
