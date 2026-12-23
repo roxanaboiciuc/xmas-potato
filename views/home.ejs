@@ -34,14 +34,14 @@
         data-rank-label="<%= t.rank %>" data-player-label="<%= t.player %>"
         data-score-sets-label="<%= t.setsCol %>" data-score-tries-label="<%= t.triesCol %>"
         data-score-time-label="<%= t.timeCol %>" data-empty-label="<%= t.empty %>"
-        data-language="<%= language %>">
+        data-language="<%= language %>" data-player-name="<%= playerName || '' %>" data-start-greeting="<%= language === 'en' ? 'Good luck, ' : 'Mult noroc, ' %>" data-finished-greeting="<%= language === 'en' ? 'Well done, ' : 'Felicitări, ' %>">
         <% if (!playerName) { %>
         <form class="name-form" method="post" action="/start">
             <label for="player-name"><%= t.nameLabel %></label>
             <div class="name-entry"><input id="player-name" name="player_name" maxlength="32" required autocomplete="nickname" placeholder="<%= t.namePlaceholder %>"><button class="primary-button" type="submit"><%= t.start %></button></div>
         </form>
         <% } else { %>
-        <div class="game-topline"><p><%= language === "en" ? "Good luck, " : "Mult noroc, " %><strong><%= playerName %></strong>!</p><button class="new-game" id="new-game" type="button"><%= t.newGame %></button></div>
+        <div class="game-topline"><p id="player-greeting"><%= language === "en" ? "Good luck, " : "Mult noroc, " %><strong><%= playerName %></strong>!</p><button class="new-game" id="new-game" type="button"><%= t.newGame %></button></div>
         <div class="stats" aria-live="polite"><span><%= t.sets %> <strong id="sets-count">0/3</strong></span><span><%= t.tries %> <strong id="tries-count">0</strong></span><span><%= t.time %> <strong id="time-count">00:00</strong></span></div>
         <div class="game-grid" id="game-grid" role="group" aria-label="<%= language === "en" ? "Nine gift boxes" : "Nouă cutii cadou" %>"></div>
         <p class="game-message" id="game-message" aria-live="polite"></p>
