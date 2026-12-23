@@ -55,7 +55,7 @@ app.set("views", path.join(__dirname, "views"));
 app.set("trust proxy", 1);
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json({ limit: "10kb" }));
-app.use("/static", express.static(path.join(__dirname, "static"), { maxAge: "1h" }));
+app.use("/static", express.static(path.join(__dirname, "static"), { maxAge: 0 }));
 app.use(session({
     secret: process.env.SESSION_SECRET || "replace-this-with-a-private-random-secret",
     resave: false,
