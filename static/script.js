@@ -181,7 +181,7 @@
         function beginRound() {
             if (round === 5) {
                 const elapsed = finishTimer(timeCount);
-                message.textContent = text.memoryWin;
+                message.textContent = text.memoryWin + found + "/5.";
                 saveResult(found, misses, elapsed, 5);
                 return;
             }
