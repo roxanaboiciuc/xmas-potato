@@ -41,7 +41,7 @@
             <div class="name-entry"><input id="player-name" name="player_name" maxlength="32" required autocomplete="nickname" placeholder="<%= t.namePlaceholder %>"><button class="primary-button" type="submit"><%= t.start %></button></div>
         </form>
         <% } else { %>
-        <div class="game-topline"><p id="player-greeting"><%= language === "en" ? "Good luck, " : "Mult noroc, " %><strong><%= playerName %></strong>!</p><button class="new-game" id="new-game" type="button"><%= t.newGame %></button></div>
+        <div class="game-topline"><p id="player-greeting"><%= language === "en" ? "Good luck, " : "Mult noroc, " %><strong><%= playerName %></strong>!</p><form action="/new-game" method="post"><button class="new-game" type="submit"><%= t.newGame %></button></form></div>
         <div class="stats" aria-live="polite"><span><%= t.sets %> <strong id="sets-count">0/3</strong></span><span><%= t.tries %> <strong id="tries-count">0</strong></span><span><%= t.time %> <strong id="time-count">00:00</strong></span></div>
         <div class="game-grid" id="game-grid" role="group" aria-label="<%= language === "en" ? "Nine gift boxes" : "Nouă cutii cadou" %>"></div>
         <p class="game-message" id="game-message" aria-live="polite"></p>
@@ -61,7 +61,6 @@
 </main>
 <footer class="site-footer">
     <p><%= t.created %> <span>· <%= t.madeBy %></span></p>
-    <a href="https://www.vecteezy.com/vector-art/73534023-a-cute-potato-character-wears-a-santa-hat-and-is-wrapped-in-colorful-christmas-lights-the-background-is-a-dark-enhancing-the-vibrant-colors-of-the-lights" target="_blank" rel="noopener noreferrer"><%= t.artCredit %> · Vecteezy</a>
     <div class="footer-links"><a href="mailto:boiciuc.roxana@gmail.com">Email</a><a href="https://github.com/roxanaboiciuc/xmas-potato">GitHub</a></div>
 </footer>
 <script src="/static/script.js" defer></script>
