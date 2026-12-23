@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="{{ language }}" data-theme="{{ session.get('theme', 'light') }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fffdf8">
+    <title>{% block title %}{{ t.title }}{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="{{ url_for('home') }}" aria-label="Xmas Potato home">
+        <span class="mascot" aria-hidden="true"><span class="potato">🥔</span><span class="santa">🎅</span></span>
+        <span class="brand-copy"><strong>Xmas Potato</strong><small>{{ t.subtitle }}</small></span>
+    </a>
+    <div class="header-actions">
+        <form action="{{ url_for('toggle_language') }}" method="post"><button class="language-button" type="submit" aria-label="{{ t.language }}">{{ '🇬🇧 EN' if language == 'en' else '🇷🇴 RO' }}</button></form>
+        <form action="{{ url_for('toggle_theme') }}" method="post"><button class="theme-button" type="submit" aria-label="{{ t.theme_dark if session.get('theme', 'light') == 'light' else t.theme_light }}">{{ '🌙' if session.get('theme', 'light') == 'light' else '☀️' }}</button></form>
+    </div>
+</header>
+<main class="content">{% block content %}{% endblock %}</main>
+<footer class="site-footer">
+    <p>{{ t.created }} <span>· {{ t.made_by }}</span></p>
+    <a href="https://www.vecteezy.com/vector-art/73534023-a-cute-potato-character-wears-a-santa-hat-and-is-wrapped-in-colorful-christmas-lights-the-background-is-a-dark-enhancing-the-vibrant-colors-of-the-lights" target="_blank" rel="noopener noreferrer">{{ t.art_credit }} · Vecteezy</a>
+    <div class="footer-links">
+        <a href="mailto:boiciuc.roxana@gmail.com" aria-label="Email">Email</a>
+        <a href="https://github.com/roxanaboiciuc/xmas-potato" aria-label="GitHub">GitHub</a>
+    </div>
+</footer>
+<script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</body>
+</html>
