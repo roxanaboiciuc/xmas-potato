@@ -211,7 +211,7 @@
                 });
                 busy = false;
                 message.textContent = text.findPotato;
-            }, 2400);
+            }, 1100);
         }
 
         function chooseBox(index, symbol, button, potatoIndex, contents) {
