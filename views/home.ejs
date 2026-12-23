@@ -24,7 +24,7 @@
 <main class="content">
     <% if (!selectedGame) { %>
     <section class="welcome">
-        <p class="eyebrow">🎄 A LITTLE HOLIDAY FUN</p>
+        <p class="eyebrow">🎄 <%= language === "en" ? "A LITTLE HOLIDAY FUN" : "PUȚINĂ DISTRAȚIE DE SĂRBĂTORI" %></p>
         <h1><%= t.chooseGame %></h1>
         <p><%= t.homeIntro %></p>
     </section>
