@@ -1,4 +1,4 @@
-# Xmas Potato
+# Xmas Potato 🥔
 
 A small holiday game site built with Node.js, Express, EJS, and SQLite. Choose between two games on the home page:
 
@@ -21,3 +21,4 @@ Open http://localhost:5000. Set `SESSION_SECRET` to a private random value when 
 ## Deploy on Render
 
 Create a Node web service connected to this repository. Use `npm install` as the build command and `npm start` as the start command. Set `SESSION_SECRET` in the service environment. Attach persistent storage and set `DATABASE_PATH` to a file on that disk if scores should survive redeployments.
+https://xmas-potato.onrender.com/

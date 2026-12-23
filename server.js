@@ -43,7 +43,7 @@ const text = {
         setsCol: "Sets", triesCol: "Tries", timeCol: "Time", empty: "No scores yet. Be the first to play!",
         saveError: "Could not save your score. Please try again.",
         themeLight: "Switch to light mode", themeDark: "Switch to dark mode",
-        created: "Made with JavaScript, potatoes, and holiday spirit.", madeBy: "Created by Roxana & enhanced by AI 🤓",
+        created: "Made with JavaScript, potatoes and holiday spirit.", madeBy: "Created by Roxana & enhanced by AI 🤓",
         startGreeting: "Good luck, ", finishedGreeting: "Well done, ",
         memoryInstructions: "Look closely! The boxes will show their contents briefly. Remember where the potato is, then tap that box.",
         preview: "Remember the boxes!", round: "Round", of: "of", potatoes: "Potatoes found",
@@ -97,7 +97,7 @@ app.use(session({
 
 const listScores = db.prepare(
     "SELECT player_name, game_mode, sets_found, tries, elapsed_seconds FROM scores " +
-    "WHERE game_mode = ? ORDER BY sets_found DESC, tries ASC, elapsed_seconds ASC, id ASC LIMIT 10"
+    "WHERE game_mode = ? ORDER BY sets_found DESC, tries ASC, elapsed_seconds ASC, id ASC"
 );
 const insertScore = db.prepare(
     "INSERT INTO scores (player_name, game_mode, sets_found, tries, elapsed_seconds) VALUES (?, ?, ?, ?, ?)"
