@@ -133,6 +133,5 @@
         }
     }
 
-    document.getElementById("new-game")?.addEventListener("click", startGame);
     startGame();
 })();
