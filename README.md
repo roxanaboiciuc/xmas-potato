@@ -1,10 +1,15 @@
 # Xmas Potato
 
-A small Christmas game built with Node.js, Express, EJS, and SQLite. Find three gifts, three snowflakes, and three sleighs in the 3×3 board. Players enter a name before playing; completed scores are ranked by sets found, then fewest attempts, then fastest time. Repeated names are allowed and each completed game is recorded independently.
+A small holiday game site built with Node.js, Express, EJS, and SQLite. Choose between two games on the home page:
+
+- **Find the Trio:** uncover three gifts, three snowflakes, and three sleighs.
+- **Gift Memory:** study a 3×3 board, then find the hidden potato in each of five rounds.
+
+Each game asks for a player name and keeps its own leaderboard. Find the Trio ranks by fewest tries, then fastest time. Gift Memory ranks by potatoes found, then fewest misses, then fastest time. Repeated names are allowed and each completed game is recorded independently.
 
 ## Run locally
 
-Requires Node.js 20 or newer.
+Requires Node.js 22.16.0 or newer in the Node 22 release line.
 
 ```bash
 npm install
@@ -15,4 +20,4 @@ Open http://localhost:5000. Set `SESSION_SECRET` to a private random value when 
 
 ## Deploy on Render
 
-Create a Node web service connected to this repository. Use `npm install` as the build command and `npm start` as the start command. Set `SESSION_SECRET` in the service environment. Attach a persistent disk and set `DATABASE_PATH` to a file on that disk if scores should survive redeployments.
+Create a Node web service connected to this repository. Use `npm install` as the build command and `npm start` as the start command. Set `SESSION_SECRET` in the service environment. Attach persistent storage and set `DATABASE_PATH` to a file on that disk if scores should survive redeployments.
