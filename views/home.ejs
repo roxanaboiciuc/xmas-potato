@@ -23,95 +23,72 @@
 </header>
 <main class="content">
     <% if (!selectedGame) { %>
-    <section class="welcome">
+    <section class="welcome home-welcome">
         <p class="eyebrow">🎄 <%= language === "en" ? "A LITTLE HOLIDAY FUN" : "PUȚINĂ DISTRAȚIE DE SĂRBĂTORI" %></p>
         <h1><%= t.chooseGame %></h1>
         <p><%= t.homeIntro %></p>
     </section>
-    <section class="game-choice-grid" aria-label="<%= t.chooseGame %>">
-        <article class="choice-card">
-            <span class="choice-icon">🎁</span><h2><%= t.trioTitle %></h2><p><%= t.trioDescription %></p>
-            <form action="/choose-game" method="post"><input type="hidden" name="game_mode" value="trio"><button class="primary-button" type="submit"><%= t.choose %> →</button></form>
-        </article>
-        <article class="choice-card">
-            <span class="choice-icon">🥔</span><h2><%= t.memoryTitle %></h2><p><%= t.memoryDescription %></p>
-            <form action="/choose-game" method="post"><input type="hidden" name="game_mode" value="memory"><button class="primary-button" type="submit"><%= t.choose %> →</button></form>
-        </article>
-    </section>
-    <section class="leaderboard-choice-grid">
-        <article class="leaderboard-panel" aria-labelledby="trio-board-title">
-            <div class="leaderboard-heading"><span class="snowflake">❄</span><h2 id="trio-board-title"><%= t.trioLeaderboard %></h2><span class="snowflake">❄</span></div>
-            <div class="leaderboard" id="trio-leaderboard">
-                <% if (trioScores.length) { %>
-                <div class="leaderboard-row leaderboard-head"><span><%= t.rank %></span><span><%= t.player %></span><span><%= t.setsCol %></span><span><%= t.triesCol %></span><span><%= t.timeCol %></span></div>
-                <% trioScores.forEach((score, index) => { %><div class="leaderboard-row"><span><%= index + 1 %></span><strong><%= score.player_name %></strong><span><%= score.sets_found %>/3</span><span><%= score.tries %></span><span><%= String(Math.floor(score.elapsed_seconds / 60)).padStart(2, "0") %>:<%= String(score.elapsed_seconds % 60).padStart(2, "0") %></span></div><% }); %>
-                <% } else { %><p class="leaderboard-empty"><%= t.empty %></p><% } %>
-            </div>
-        </article>
-        <article class="leaderboard-panel" aria-labelledby="memory-board-title">
-            <div class="leaderboard-heading"><span class="snowflake">❄</span><h2 id="memory-board-title"><%= t.memoryLeaderboard %></h2><span class="snowflake">❄</span></div>
-            <div class="leaderboard" id="memory-leaderboard">
-                <% if (memoryScores.length) { %>
-                <div class="leaderboard-row leaderboard-head"><span><%= t.rank %></span><span><%= t.player %></span><span><%= t.potatoes %></span><span><%= t.misses %></span><span><%= t.timeCol %></span></div>
-                <% memoryScores.forEach((score, index) => { %><div class="leaderboard-row"><span><%= index + 1 %></span><strong><%= score.player_name %></strong><span><%= score.sets_found %>/5</span><span><%= score.tries %></span><span><%= String(Math.floor(score.elapsed_seconds / 60)).padStart(2, "0") %>:<%= String(score.elapsed_seconds % 60).padStart(2, "0") %></span></div><% }); %>
-                <% } else { %><p class="leaderboard-empty"><%= t.empty %></p><% } %>
-            </div>
-        </article>
-    </section>
+    <div class="page-layout">
+        <section class="game-choice-list" aria-label="<%= t.chooseGame %>">
+            <article class="choice-card">
+                <span class="choice-icon">🎁</span><h2><%= t.trioTitle %></h2><p><%= t.trioDescription %></p>
+                <form action="/choose-game" method="post"><input type="hidden" name="game_mode" value="trio"><button class="primary-button" type="submit"><%= t.choose %> →</button></form>
+            </article>
+            <article class="choice-card">
+                <span class="choice-icon">🥔</span><h2><%= t.memoryTitle %></h2><p><%= t.memoryDescription %></p>
+                <form action="/choose-game" method="post"><input type="hidden" name="game_mode" value="memory"><button class="primary-button" type="submit"><%= t.choose %> →</button></form>
+            </article>
+        </section>
+        <%- include('partials/leaderboards', { t, activeMode: 'trio', trioScores, memoryScores }) %>
+    </div>
     <% } else { %>
-    <section class="welcome compact">
+    <section class="welcome compact game-welcome">
         <p class="eyebrow">🎄 XMAS POTATO</p>
         <h1><%= selectedGame === "memory" ? t.memoryTitle : t.trioTitle %></h1>
         <p><%= selectedGame === "memory" ? t.memoryDescription : t.trioDescription %></p>
     </section>
-    <% if (!playerName) { %>
-    <section class="game-panel name-panel">
-        <form class="name-form" method="post" action="/start">
-            <label for="player-name"><%= t.nameLabel %></label>
-            <div class="name-entry"><input id="player-name" name="player_name" maxlength="32" required autocomplete="nickname" placeholder="<%= t.namePlaceholder %>"><button class="primary-button" type="submit"><%= t.start %></button></div>
-        </form>
-        <form action="/new-game" method="post" class="back-form"><button class="text-button" type="submit">← <%= t.back %></button></form>
-    </section>
-    <% } else { %>
-    <section class="game-panel" id="game-panel"
-        data-game-mode="<%= selectedGame %>"
-        data-win="<%= t.win %>" data-miss="<%= t.miss %>" data-match="<%= t.match %>"
-        data-save-error="<%= t.saveError %>" data-sets-label="<%= t.sets %>"
-        data-tries-label="<%= t.tries %>" data-time-label="<%= t.time %>"
-        data-rank-label="<%= t.rank %>" data-player-label="<%= t.player %>"
-        data-score-sets-label="<%= selectedGame === 'memory' ? t.potatoes : t.setsCol %>"
-        data-score-tries-label="<%= selectedGame === 'memory' ? t.misses : t.triesCol %>"
-        data-score-time-label="<%= t.timeCol %>" data-empty-label="<%= t.empty %>"
-        data-language="<%= language %>" data-player-name="<%= playerName %>"
-        data-start-greeting="<%= t.startGreeting %>" data-finished-greeting="<%= t.finishedGreeting %>"
-        data-memory-instructions="<%= t.memoryInstructions %>" data-preview="<%= t.preview %>"
-        data-round-label="<%= t.round %>" data-of-label="<%= t.of %>"
-        data-potatoes-label="<%= t.potatoes %>" data-misses-label="<%= t.misses %>"
-        data-memory-miss="<%= t.memoryMiss %>" data-memory-correct="<%= t.memoryCorrect %>"
-        data-memory-win="<%= t.memoryWin %>" data-closed-box="<%= t.closedBox %>" data-find-potato="<%= t.findPotato %>">
-        <div class="game-topline"><p id="player-greeting"><%= t.startGreeting %><strong><%= playerName %></strong>!</p><form action="/new-game" method="post"><button class="new-game" type="submit"><%= t.newGame %></button></form></div>
-        <% if (selectedGame === "trio") { %>
-        <div class="stats" aria-live="polite"><span><%= t.sets %> <strong id="sets-count">0/3</strong></span><span><%= t.tries %> <strong id="tries-count">0</strong></span><span><%= t.time %> <strong id="time-count">00:00</strong></span></div>
-        <div class="game-grid" id="game-grid" role="group" aria-label="<%= language === 'en' ? 'Nine gift boxes' : 'Nouă cutii cadou' %>"></div>
-        <p class="game-message" id="game-message" aria-live="polite"></p>
-        <% } else { %>
-        <p class="memory-instructions" id="memory-message" aria-live="polite"></p>
-        <div class="stats memory-stats" aria-live="polite"><span><%= t.round %> <strong id="memory-round">1</strong>/<strong>5</strong></span><span><%= t.potatoes %> <strong id="memory-found">0/5</strong></span><span><%= t.misses %> <strong id="memory-misses">0</strong></span><span><%= t.time %> <strong id="memory-time">00:00</strong></span></div>
-        <div class="game-grid memory-grid" id="memory-grid" role="group" aria-label="<%= language === 'en' ? 'Nine gift boxes. Find the potato.' : 'Nouă cutii cadou. Găsește cartoful.' %>"></div>
-        <% } %>
-    </section>
-    <% } %>
-    <section class="leaderboard-panel active-leaderboard" aria-labelledby="active-board-title">
-        <div class="leaderboard-heading"><span class="snowflake">❄</span><h2 id="active-board-title"><%= selectedGame === "memory" ? t.memoryLeaderboard : t.trioLeaderboard %></h2><span class="snowflake">❄</span></div>
-        <div class="leaderboard" id="active-leaderboard">
-            <% if (scores.length) { %>
-            <div class="leaderboard-row leaderboard-head"><span><%= t.rank %></span><span><%= t.player %></span><span><%= selectedGame === "memory" ? t.potatoes : t.setsCol %></span><span><%= selectedGame === "memory" ? t.misses : t.triesCol %></span><span><%= t.timeCol %></span></div>
-            <% scores.forEach((score, index) => { %>
-            <div class="leaderboard-row"><span><%= index + 1 %></span><strong><%= score.player_name %></strong><span><%= score.sets_found %>/<%= selectedGame === "memory" ? 5 : 3 %></span><span><%= score.tries %></span><span><%= String(Math.floor(score.elapsed_seconds / 60)).padStart(2, "0") %>:<%= String(score.elapsed_seconds % 60).padStart(2, "0") %></span></div>
-            <% }); %>
-            <% } else { %><p class="leaderboard-empty"><%= t.empty %></p><% } %>
+    <div class="page-layout">
+        <div class="game-column">
+            <% if (!playerName) { %>
+            <section class="game-panel name-panel">
+                <form class="name-form" method="post" action="/start">
+                    <label for="player-name"><%= t.nameLabel %></label>
+                    <div class="name-entry"><input id="player-name" name="player_name" maxlength="32" required autocomplete="nickname" placeholder="<%= t.namePlaceholder %>"><button class="primary-button" type="submit"><%= t.start %></button></div>
+                </form>
+                <form action="/new-game" method="post" class="back-form"><button class="text-button" type="submit">← <%= t.back %></button></form>
+            </section>
+            <% } else { %>
+            <section class="game-panel" id="game-panel"
+                data-game-mode="<%= selectedGame %>"
+                data-win="<%= t.win %>" data-miss="<%= t.miss %>" data-match="<%= t.match %>"
+                data-save-error="<%= t.saveError %>" data-sets-label="<%= t.sets %>"
+                data-tries-label="<%= t.tries %>" data-time-label="<%= t.time %>"
+                data-rank-label="<%= t.rank %>" data-player-label="<%= t.player %>"
+                data-score-sets-label="<%= selectedGame === 'memory' ? t.potatoes : t.setsCol %>"
+                data-score-tries-label="<%= selectedGame === 'memory' ? t.misses : t.triesCol %>"
+                data-score-time-label="<%= t.timeCol %>" data-empty-label="<%= t.empty %>"
+                data-language="<%= language %>" data-player-name="<%= playerName %>"
+                data-start-greeting="<%= t.startGreeting %>" data-finished-greeting="<%= t.finishedGreeting %>"
+                data-memory-instructions="<%= t.memoryInstructions %>" data-preview="<%= t.preview %>"
+                data-round-label="<%= t.round %>" data-of-label="<%= t.of %>"
+                data-potatoes-label="<%= t.potatoes %>" data-misses-label="<%= t.misses %>"
+                data-memory-miss="<%= t.memoryMiss %>" data-memory-correct="<%= t.memoryCorrect %>"
+                data-memory-win="<%= t.memoryWin %>" data-closed-box="<%= t.closedBox %>" data-find-potato="<%= t.findPotato %>">
+                <div class="game-topline"><p id="player-greeting"><%= t.startGreeting %><strong><%= playerName %></strong>!</p><form action="/new-game" method="post"><button class="new-game" type="submit"><%= t.newGame %></button></form></div>
+                <% if (selectedGame === "trio") { %>
+                <div class="stats" aria-live="polite"><span><%= t.sets %> <strong id="sets-count">0/3</strong></span><span><%= t.tries %> <strong id="tries-count">0</strong></span><span><%= t.time %> <strong id="time-count">00:00</strong></span></div>
+                <div class="game-grid" id="game-grid" role="group" aria-label="<%= language === 'en' ? 'Nine gift boxes' : 'Nouă cutii cadou' %>"></div>
+                <p class="game-message" id="game-message" aria-live="polite"></p>
+                <% } else { %>
+                <p class="memory-instructions" id="memory-message" aria-live="polite"></p>
+                <div class="stats memory-stats" aria-live="polite"><span><%= t.round %> <strong id="memory-round">1</strong>/<strong>5</strong></span><span><%= t.potatoes %> <strong id="memory-found">0/5</strong></span><span><%= t.misses %> <strong id="memory-misses">0</strong></span><span><%= t.time %> <strong id="memory-time">00:00</strong></span></div>
+                <div class="game-grid memory-grid" id="memory-grid" role="group" aria-label="<%= language === 'en' ? 'Nine gift boxes. Find the potato.' : 'Nouă cutii cadou. Găsește cartoful.' %>"></div>
+                <% } %>
+            </section>
+            <% } %>
         </div>
-    </section>
+        <%- include('partials/leaderboards', { t, activeMode: selectedGame, trioScores, memoryScores }) %>
+    </div>
     <% } %>
 </main>
 <footer class="site-footer">
@@ -119,5 +96,6 @@
     <div class="footer-links"><a href="mailto:boiciuc.roxana@gmail.com">Email</a><a href="https://github.com/roxanaboiciuc/xmas-potato">GitHub</a></div>
 </footer>
 <script src="/static/script.js" defer></script>
+<script src="/static/site.js" defer></script>
 </body>
 </html>
