@@ -119,6 +119,12 @@ app.get("/", (req, res) => {
     });
 });
 
+app.get("/home", (req, res) => {
+    delete req.session.playerName;
+    delete req.session.selectedGame;
+    res.redirect("/");
+});
+
 app.post("/choose-game", (req, res) => {
     const mode = String(req.body.game_mode || "");
     if (!["trio", "memory"].includes(mode)) return res.redirect("/");
