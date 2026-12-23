@@ -92,6 +92,11 @@ app.post("/start", (req, res) => {
     res.redirect("/");
 });
 
+app.post("/new-game", (req, res) => {
+    delete req.session.playerName;
+    res.redirect("/");
+});
+
 app.post("/score", (req, res) => {
     const playerName = String(req.session.playerName || "").trim().slice(0, 32);
     if (!playerName) return res.status(400).json({ error: "Start a game first." });
