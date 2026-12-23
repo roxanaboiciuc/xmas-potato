@@ -1,0 +1,23 @@
+<aside class="leaderboard-panel" aria-labelledby="leaderboard-title">
+    <div class="leaderboard-heading"><span class="snowflake">❄</span><h2 id="leaderboard-title"><%= t.leaderboardTitle %></h2><span class="snowflake">❄</span></div>
+    <div class="board-tabs" role="tablist" aria-label="<%= t.leaderboardTitle %>">
+        <button type="button" class="board-tab <%= activeMode === 'trio' ? 'active' : '' %>" role="tab" aria-selected="<%= activeMode === 'trio' ? 'true' : 'false' %>" aria-controls="board-trio" data-board-tab="trio"><%= t.trioTitle %></button>
+        <button type="button" class="board-tab <%= activeMode === 'memory' ? 'active' : '' %>" role="tab" aria-selected="<%= activeMode === 'memory' ? 'true' : 'false' %>" aria-controls="board-memory" data-board-tab="memory"><%= t.memoryTitle %></button>
+    </div>
+    <div class="board-pane" id="board-trio" role="tabpanel" data-board-pane="trio" <%= activeMode === 'trio' ? '' : 'hidden' %>>
+        <div class="leaderboard" id="trio-leaderboard">
+            <% if (trioScores.length) { %>
+            <div class="leaderboard-row leaderboard-head"><span><%= t.rank %></span><span><%= t.player %></span><span><%= t.setsCol %></span><span><%= t.triesCol %></span><span><%= t.timeCol %></span></div>
+            <% trioScores.forEach((score, index) => { %><div class="leaderboard-row"><span><%= index + 1 %></span><strong><%= score.player_name %></strong><span><%= score.sets_found %>/3</span><span><%= score.tries %></span><span><%= String(Math.floor(score.elapsed_seconds / 60)).padStart(2, "0") %>:<%= String(score.elapsed_seconds % 60).padStart(2, "0") %></span></div><% }); %>
+            <% } else { %><p class="leaderboard-empty"><%= t.empty %></p><% } %>
+        </div>
+    </div>
+    <div class="board-pane" id="board-memory" role="tabpanel" data-board-pane="memory" <%= activeMode === 'memory' ? '' : 'hidden' %>>
+        <div class="leaderboard" id="memory-leaderboard">
+            <% if (memoryScores.length) { %>
+            <div class="leaderboard-row leaderboard-head"><span><%= t.rank %></span><span><%= t.player %></span><span><%= t.potatoes %></span><span><%= t.misses %></span><span><%= t.timeCol %></span></div>
+            <% memoryScores.forEach((score, index) => { %><div class="leaderboard-row"><span><%= index + 1 %></span><strong><%= score.player_name %></strong><span><%= score.sets_found %>/5</span><span><%= score.tries %></span><span><%= String(Math.floor(score.elapsed_seconds / 60)).padStart(2, "0") %>:<%= String(score.elapsed_seconds % 60).padStart(2, "0") %></span></div><% }); %>
+            <% } else { %><p class="leaderboard-empty"><%= t.empty %></p><% } %>
+        </div>
+    </div>
+</aside>
