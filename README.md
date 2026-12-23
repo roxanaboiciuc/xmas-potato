@@ -3,9 +3,9 @@
 A small holiday game site built with Node.js, Express, EJS, and SQLite. Choose between two games on the home page:
 
 - **Find the Trio:** uncover three gifts, three snowflakes, and three sleighs.
-- **Gift Memory:** study a 3×3 board, then find the hidden potato in each of five rounds.
+- **Find the Potato:** study a 3×3 board, then find the hidden potato in each of five rounds.
 
-Each game asks for a player name and keeps its own leaderboard. Find the Trio ranks by fewest tries, then fastest time. Gift Memory ranks by potatoes found, then fewest misses, then fastest time. Repeated names are allowed and each completed game is recorded independently.
+Each game asks for a player name and keeps its own leaderboard. Find the Trio ranks by fewest tries, then fastest time. Find the Potato ranks by potatoes found, then fewest misses, then fastest time. Repeated names are allowed and each completed game is recorded independently.
 
 ## Run locally
 
